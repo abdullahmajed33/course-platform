@@ -1,17 +1,22 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Requests\StoreInstructorRequest;
 use App\Models\Instructor;
 
-class InstructorController extends Controller{
+class InstructorController extends Controller
+{
     // Show 10 instructors per page
-    public function index(){
-        $instructors = Instructor::withCount('courses')->latest()->paginate(10);
+    public function index()
+    {
+        $instructors = Instructor::withCount('courses')
+            ->paginate(10);
 
-        // Pass instructors to the view
         return view(
-            'instructors.index',compact('instructors'));//create array from coursse
+            'instructors.index',
+            compact('instructors')
+        );
     }
 
     // Show the create form
@@ -21,43 +26,67 @@ class InstructorController extends Controller{
     }
 
     // Save a new instructor
-    public function store(StoreInstructorRequest $request){
-        Instructor::create($request->validated());
+    public function store(StoreInstructorRequest $request)
+    {
+        Instructor::create(
+            $request->validated()
+        );
 
         return redirect()
             ->route('instructors.index')
-            ->with('success','instructor created successfully');
+            ->with(
+                'success',
+                'instructor created successfully'
+            );
     }
 
     // Show one instructor
-    public function show(Instructor $instructor){
-        // Load the instructor courses
+    public function show(Instructor $instructor)
+    {
         $instructor->load('courses');
 
         return view(
-            'instructors.show',compact('instructor'));//create array from instructor
+            'instructors.show',
+            compact('instructor')
+        );
     }
 
     // Show the edit form
     public function edit(Instructor $instructor)
     {
         return view(
-            'instructors.edit',compact('instructor'));
+            'instructors.edit',
+            compact('instructor')
+        );
     }
 
     // Update the instructor
     public function update(
-        StoreInstructorRequest $request,Instructor $instructor) {
-        $instructor->update($request->validated());
+        StoreInstructorRequest $request,
+        Instructor $instructor
+    ) {
+        $instructor->update(
+            $request->validated()
+        );
 
-        return redirect()->route('instructors.index')->with('success','instructor updated successfully');
+        return redirect()
+            ->route('instructors.index')
+            ->with(
+                'success',
+                'instructor updated successfully'
+            );
     }
 
     // Delete the instructor
-    public function destroy(Instructor $instructor){
-        // Delete the instructor and related courses
+    public function destroy(Instructor $instructor)
+    {
         $instructor->delete();
 
         return redirect()
-            ->route('instructors.index')->with('success','instructor deleted successfully');
-    }}
+            ->route('instructors.index')
+            ->with(
+                'success',
+                'instructor deleted successfully'
+            );
+    }
+}

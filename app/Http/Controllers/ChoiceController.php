@@ -1,25 +1,30 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Requests\StoreChoiceRequest;
 use App\Models\Choice;
 use App\Models\Question;
 
-class ChoiceController extends Controller{
+class ChoiceController extends Controller
+{
     // Show 10 choices per page
-    public function index(){
-        // Load questions and prevent N+1
-        $choices = Choice::with(
-            'question.quiz.course')->latest()->paginate(10);
+    public function index()
+    {
+        $choices = Choice::paginate(10);
 
         // Pass choices to the view
-        return view('choices.index',compact('choices'));
+        return view(
+            'choices.index',
+            compact('choices')
+        );
     }
 
     // Show the create form
-    public function create(){
-        // Get questions for the select field
-        $questions = Question::with('quiz')->orderBy('id')->get();
+    public function create()
+    {
+        $questions = Question::orderBy('id')
+            ->get();
 
         // Pass questions to the view
         return view(
@@ -29,24 +34,23 @@ class ChoiceController extends Controller{
     }
 
     // Save a new choice
-    public function store(StoreChoiceRequest $request){
-        // Create using validated data
+    public function store(StoreChoiceRequest $request)
+    {
         Choice::create(
             $request->validated()
         );
 
-        // Return to the choices list
         return redirect()
-            ->route('choices.index')->with('success','choice created successfully');
+            ->route('choices.index')
+            ->with(
+                'success',
+                'choice created successfully'
+            );
     }
 
     // Show one choice
-    public function show(Choice $choice){
-        // Load question and quiz data
-        $choice->load(
-            'question.quiz.course');
-
-        // Pass choice to the view
+    public function show(Choice $choice)
+    {
         return view(
             'choices.show',
             compact('choice')
@@ -54,33 +58,48 @@ class ChoiceController extends Controller{
     }
 
     // Show the edit form
-    public function edit(Choice $choice) {
-        // Get questions for the select field
-        $questions = Question::with('quiz')->orderBy('id')->get();
+    public function edit(Choice $choice)
+    {
+        $questions = Question::orderBy('id')
+            ->get();
 
-        // Pass data to the edit view
+        // Pass choice and questions to the view
         return view(
             'choices.edit',
-            compact( 'choice','questions'));
+            compact(
+                'choice',
+                'questions'
+            )
+        );
     }
 
     // Update the choice
-    public function update(StoreChoiceRequest $request,Choice $choice) {
-        // Update using validated data
-        $choice->update( $request->validated());
+    public function update(
+        StoreChoiceRequest $request,
+        Choice $choice
+    ) {
+        $choice->update(
+            $request->validated()
+        );
 
-        // Return to the choices list
-        return redirect()->route('choices.index')->with('success','choice updated successfully');
+        return redirect()
+            ->route('choices.index')
+            ->with(
+                'success',
+                'choice updated successfully'
+            );
     }
 
     // Delete the choice
-    public function destroy(Choice $choice){
-        // Delete the choice
+    public function destroy(Choice $choice)
+    {
         $choice->delete();
 
-        // Return to the choices list
         return redirect()
             ->route('choices.index')
-            ->with('success','choice deleted successfully');
+            ->with(
+                'success',
+                'choice deleted successfully'
+            );
     }
 }

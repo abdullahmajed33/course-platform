@@ -3,27 +3,43 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Course extends Model{
-    // Allow these fields to be saved
-    protected $fillable = ['instructor_id','title','description','price','level'];
+class Course extends Model
+{
+    protected $fillable = [
+        'title',
+        'description',
+        'price',
+        'level'
+    ];
 
-    // Get the instructor
-    public function instructor(): BelongsTo
+    // Load instructors automatically
+    protected $with = [
+        'instructors'
+    ];
+
+    // Convert price to decimal
+    protected $casts = [
+        'price' => 'decimal:2'
+    ];
+
+    // Get the course instructors
+    public function instructors(): BelongsToMany
     {
-        return $this->belongsTo(Instructor::class);
+        return $this->belongsToMany(Instructor::class);
     }
 
-    // Get all enrollments
+    // Get course enrollments
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
     }
 
-    // Get all quizzes
+    // Get course quizzes
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);
-    }}
+    }
+}

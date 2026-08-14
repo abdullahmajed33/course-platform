@@ -6,10 +6,27 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Enrollment extends Model{
-    protected $fillable = ['student_id','course_id','enrolled_at','completed_at','status'];
-// Convert dates to datetime objects
-    protected $casts = ['enrolled_at' => 'datetime','completed_at' => 'datetime'];
+class Enrollment extends Model
+{
+    protected $fillable = [
+        'student_id',
+        'course_id',
+        'enrolled_at',
+        'completed_at',
+        'status'
+    ];
+
+    // Load student and course automatically
+    protected $with = [
+        'student',
+        'course'
+    ];
+
+    // Convert dates to datetime objects
+    protected $casts = [
+        'enrolled_at' => 'datetime',
+        'completed_at' => 'datetime'
+    ];
 
     // Get the student
     public function student(): BelongsTo
@@ -27,4 +44,5 @@ class Enrollment extends Model{
     public function certificate(): HasOne
     {
         return $this->hasOne(Certificate::class);
-    }}
+    }
+}

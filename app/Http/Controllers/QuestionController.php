@@ -2,92 +2,108 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreQuestionRequest;
 use App\Models\Question;
 use App\Models\Quiz;
-use Illuminate\Http\Request;
 
 class QuestionController extends Controller
 {
-    
-    // Display a listing of the resource.
-     
+    // Show 10 questions per page
     public function index()
     {
-        $questions = Question::with(['quiz.course'])->paginate(10);
+        $questions = Question::withCount('choices')
+            ->paginate(10);
 
-        return view('questions.index', compact('questions'));
+        // Pass questions to the view
+        return view(
+            'questions.index',
+            compact('questions')
+        );
     }
 
-    
-     //Show the form for creating a new resource.
-     
+    // Show the create form
     public function create()
     {
-        $quizzes = Quiz::with('course')->get();
+        $quizzes = Quiz::orderBy('title')
+            ->get();
 
-        return view('questions.create', compact('quizzes'));
+        // Pass quizzes to the view
+        return view(
+            'questions.create',
+            compact('quizzes')
+        );
     }
 
-    
-     //Store a newly created resource in storage.
-     
-    public function store(Request $request){
-        $validated = $request->validate([
-            'quiz_id' => 'required|exists:quizzes,id',
-            'question_text' => 'required|string',
-            'points' => 'required|integer|min:1',
-        ]);
+    // Save a new question
+    public function store(StoreQuestionRequest $request)
+    {
+        Question::create(
+            $request->validated()
+        );
 
-        Question::create($validated);
-
-        return redirect()->route('questions.index')
-            ->with('success', 'Question created successfully.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'question created successfully'
+            );
     }
 
-    
-     //Display the specified resource.
-     
+    // Show one question
     public function show(Question $question)
     {
-        $question->load(['quiz.course', 'choices']);
+        $question->load('choices');
 
-        return view('questions.show', compact('question'));
+        // Pass question to the view
+        return view(
+            'questions.show',
+            compact('question')
+        );
     }
 
-    
-     // Show the form for editing the specified resource.
-     
+    // Show the edit form
     public function edit(Question $question)
     {
-        $quizzes = Quiz::with('course')->get();
+        $quizzes = Quiz::orderBy('title')
+            ->get();
 
-        return view('questions.edit', compact('question', 'quizzes'));
+        // Pass question and quizzes to the view
+        return view(
+            'questions.edit',
+            compact(
+                'question',
+                'quizzes'
+            )
+        );
     }
 
-    
-     //Update the specified resource in storage.
-     
-    public function update(Request $request, Question $question)
+    // Update the question
+    public function update(
+        StoreQuestionRequest $request,
+        Question $question
+    ) {
+        $question->update(
+            $request->validated()
+        );
+
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'question updated successfully'
+            );
+    }
+
+    // Delete the question
+    public function destroy(Question $question)
     {
-        $validated = $request->validate([
-            'quiz_id' => 'required|exists:quizzes,id',
-            'question_text' => 'required|string',
-            'points' => 'required|integer|min:1',
-        ]);
-
-        $question->update($validated);
-
-        return redirect()->route('questions.index')
-            ->with('success', 'Question updated successfully.');
-    }
-
-    
-     //Remove the specified resource from storage.
-     
-    public function destroy(Question $question){
         $question->delete();
 
-        return redirect()->route('questions.index')
-            ->with('success', 'Question deleted successfully.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'question deleted successfully'
+            );
     }
 }

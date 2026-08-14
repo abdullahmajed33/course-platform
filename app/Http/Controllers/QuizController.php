@@ -11,10 +11,7 @@ class QuizController extends Controller
     // Show 10 quizzes per page
     public function index()
     {
-        // Load course and count questions
-        $quizzes = Quiz::with('course')
-            ->withCount('questions')
-            ->latest()
+        $quizzes = Quiz::withCount('questions')
             ->paginate(10);
 
         // Pass quizzes to the view
@@ -27,8 +24,8 @@ class QuizController extends Controller
     // Show the create form
     public function create()
     {
-        // Get courses for the select field
-        $courses = Course::orderBy('title')->get();
+        $courses = Course::orderBy('title')
+            ->get();
 
         // Pass courses to the view
         return view(
@@ -40,12 +37,10 @@ class QuizController extends Controller
     // Save a new quiz
     public function store(StoreQuizRequest $request)
     {
-        // Create quiz using validated data
         Quiz::create(
             $request->validated()
         );
 
-        // Return to quizzes list
         return redirect()
             ->route('quizzes.index')
             ->with(
@@ -57,11 +52,7 @@ class QuizController extends Controller
     // Show one quiz
     public function show(Quiz $quiz)
     {
-        // Load course, questions, and choices
-        $quiz->load([
-            'course',
-            'questions.choices'
-        ]);
+        $quiz->load('questions.choices');
 
         // Pass quiz to the view
         return view(
@@ -73,13 +64,16 @@ class QuizController extends Controller
     // Show the edit form
     public function edit(Quiz $quiz)
     {
-        // Get courses for the select field
-        $courses = Course::orderBy('title')->get();
+        $courses = Course::orderBy('title')
+            ->get();
 
         // Pass quiz and courses to the view
         return view(
             'quizzes.edit',
-            compact('quiz', 'courses')
+            compact(
+                'quiz',
+                'courses'
+            )
         );
     }
 
@@ -88,12 +82,10 @@ class QuizController extends Controller
         StoreQuizRequest $request,
         Quiz $quiz
     ) {
-        // Update using validated data
         $quiz->update(
             $request->validated()
         );
 
-        // Return to quizzes list
         return redirect()
             ->route('quizzes.index')
             ->with(
@@ -105,10 +97,8 @@ class QuizController extends Controller
     // Delete the quiz
     public function destroy(Quiz $quiz)
     {
-        // Delete quiz and related records
         $quiz->delete();
 
-        // Return to quizzes list
         return redirect()
             ->route('quizzes.index')
             ->with(

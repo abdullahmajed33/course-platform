@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SubmitQuizRequest;
 use App\Models\Choice;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Student;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class QuizAttemptController extends Controller
@@ -14,11 +14,9 @@ class QuizAttemptController extends Controller
     // Show 10 attempts per page
     public function index()
     {
-        $quiz_attempts = QuizAttempt::with([
-            'student',
-            'quiz.course'
-        ])->latest()->paginate(10);
+        $quiz_attempts = QuizAttempt::paginate(10);
 
+        // Pass attempts to the view
         return view(
             'quiz-attempts.index',
             compact('quiz_attempts')
@@ -28,32 +26,31 @@ class QuizAttemptController extends Controller
     // Show student and quiz selection
     public function create()
     {
-        $students = Student::orderBy('full_name')->get();
-        $quizzes = Quiz::with('course')->orderBy('title')->get();
+        $students = Student::orderBy('full_name')
+            ->get();
 
+        $quizzes = Quiz::orderBy('title')
+            ->get();
+
+        // Pass students and quizzes to the view
         return view(
             'quiz-attempts.create',
-            compact('students', 'quizzes')
+            compact(
+                'students',
+                'quizzes'
+            )
         );
     }
 
-    // Store method mapped to process attempts submitted via POST /quiz-attempts
-    public function store(Request $request){
-        $quiz = Quiz::findOrFail($request->input('quiz_id'));
-
-        return $this->submit($request, $quiz);
-    }
-
-    // Show one quiz attempt
+    // Show one attempt
     public function show(QuizAttempt $quiz_attempt)
     {
         $quiz_attempt->load([
-            'student',
-            'quiz.course',
             'answers.question',
             'answers.choice'
         ]);
 
+        // Pass attempt to the view
         return view(
             'quiz-attempts.show',
             compact('quiz_attempt')
@@ -61,46 +58,59 @@ class QuizAttemptController extends Controller
     }
 
     // Open the quiz for a student
-    public function take(Quiz $quiz, Student $student){
+    public function take(
+        Quiz $quiz,
+        Student $student
+    ) {
         $quiz->load('questions.choices');
 
+        // Pass quiz and student to the view
         return view(
             'quiz-attempts.take',
-            compact('quiz', 'student')
+            compact(
+                'quiz',
+                'student'
+            )
         );
     }
 
-    // Submit answers and calculate the result
+    // Submit and grade the quiz
     public function submit(
-        Request $request,
+        SubmitQuizRequest $request,
         Quiz $quiz
     ) {
-        // Validate request inputs directly
-        $data = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'answers'    => 'required|array',
-            'answers.*'  => 'required|exists:choices,id',
-        ]);
+        // Get validated data
+        $data = $request->validated();
 
-        // Load questions with their choices
         $quiz->load('questions.choices');
 
         // Stop if the quiz has no questions
         if ($quiz->questions->isEmpty()) {
-            return back()->with('error', 'this quiz has no questions');
+            return back()->with(
+                'error',
+                'this quiz has no questions'
+            );
         }
 
         // Require an answer for every question
         if (
-            count($data['answers']) !== $quiz->questions->count()
+            count($data['answers'])
+            !== $quiz->questions->count()
         ) {
-            return back()->withInput()->with('error', 'answer all questions');
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'answer all questions'
+                );
         }
 
-        // Save the attempt and answers together
+        // Save the attempt as one transaction
         $quiz_attempt = DB::transaction(
             function () use ($quiz, $data) {
-                $total_points = $quiz->questions->sum('points');
+                $total_points = $quiz->questions
+                    ->sum('points');
+
                 $earned_points = 0;
 
                 // Create the quiz attempt
@@ -115,25 +125,36 @@ class QuizAttemptController extends Controller
 
                 // Check and save every answer
                 foreach (
-                    $data['answers'] as $question_id => $choice_id
+                    $data['answers']
+                    as $question_id => $choice_id
                 ) {
-                    // Find the question in this quiz
-                    $question = $quiz->questions->firstWhere('id', (int) $question_id);
+                    $question = $quiz->questions
+                        ->firstWhere(
+                            'id',
+                            (int) $question_id
+                        );
 
-                    // Stop if the question is invalid
-                    abort_if(!$question, 422, 'invalid question');
+                    // Stop if question is invalid
+                    abort_if(
+                        !$question,
+                        422,
+                        'invalid question'
+                    );
 
-                    // Find the selected choice
-                    $choice = Choice::whereKey($choice_id)    //A secure Laravel function that searches for a record using the primary key
-                        ->where('question_id', $question->id)   //It verifies that this option ($choice_id) actually belongs to this specific question ($question->id).
-                        ->firstOrFail(); //give The first record that meets both conditions
+                    // Get the selected choice
+                    $choice = Choice::whereKey($choice_id)
+                        ->where(
+                            'question_id',
+                            $question->id
+                        )
+                        ->firstOrFail();
 
                     // Add points for a correct answer
                     if ($choice->is_correct) {
                         $earned_points += $question->points;
                     }
 
-                    // Save the student answer
+                    // Save the answer
                     $quiz_attempt->answers()->create([
                         'question_id' => $question->id,
                         'choice_id' => $choice->id,
@@ -141,12 +162,15 @@ class QuizAttemptController extends Controller
                     ]);
                 }
 
-                // Calculate the percentage score
+                // Calculate the percentage
                 $score = $total_points > 0
-                    ? round(($earned_points / $total_points) * 100, 2)
+                    ? round(
+                        ($earned_points / $total_points) * 100,
+                        2
+                    )
                     : 0;
 
-                // Save the score and pass result
+                // Save final score and result
                 $quiz_attempt->update([
                     'score' => $score,
                     'passed' => $score >= $quiz->passing_score
@@ -156,7 +180,6 @@ class QuizAttemptController extends Controller
             }
         );
 
-        // Open the attempt result page
         return redirect()
             ->route(
                 'quiz-attempts.show',
@@ -168,7 +191,7 @@ class QuizAttemptController extends Controller
             );
     }
 
-    // Delete the attempt and its answers
+    // Delete the quiz attempt
     public function destroy(QuizAttempt $quiz_attempt)
     {
         $quiz_attempt->delete();

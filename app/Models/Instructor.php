@@ -3,14 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class Instructor extends Model{
-    // Allow these fields to be saved
-    protected $fillable = ['full_name','email','monthly_salary'];
+class Instructor extends Model
+{
+    protected $fillable = [
+        'full_name',
+        'email',
+        'monthly_salary'
+    ];
 
-    // Get all courses for this instructor
-    public function courses(): HasMany
+    // Get the instructor courses
+    public function courses(): BelongsToMany
     {
-        return $this->hasMany(Course::class);
-    }}
+        return $this->belongsToMany(Course::class);
+    }
+}

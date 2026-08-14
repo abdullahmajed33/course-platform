@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration{
     public function up(): void{
-        Schema::create('instructors', function (Blueprint $table) {
+        Schema::create('students', function (Blueprint $table) {
             // Create the primary key
             $table->id();
 
-            // Store and index the instructor name
+            // Store and index the student name
             $table->string('full_name')->index();
 
             // Store a unique email
@@ -26,6 +26,6 @@ return new class extends Migration{
 
     public function down(): void
     {
-        Schema::dropIfExists('instructors');
+        Schema::dropIfExists('students');
     }
 };
