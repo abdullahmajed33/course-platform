@@ -1,14 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\StudentAnswer;
 
-class StudentAnswerController extends Controller
-{
+class StudentAnswerController extends Controller{
     // Show 10 answers per page
-    public function index()
-    {
+    public function index(){
         $student_answers = StudentAnswer::paginate(10);
 
         // Pass answers to the view
@@ -19,8 +15,7 @@ class StudentAnswerController extends Controller
     }
 
     // Show one student answer
-    public function show(StudentAnswer $student_answer)
-    {
+    public function show(StudentAnswer $student_answer){
         return view(
             'student-answers.show',
             compact('student_answer')
@@ -34,9 +29,6 @@ class StudentAnswerController extends Controller
 
         return redirect()
             ->route('student-answers.index')
-            ->with(
-                'success',
-                'student answer deleted successfully'
-            );
+            ->with('success','student answer deleted successfully');
     }
 }

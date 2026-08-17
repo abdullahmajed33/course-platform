@@ -31,8 +31,17 @@
             <tr>
                 <td>{{ $course->id }}</td>
                 <td>{{ $course->title }}</td>
-                <td>{{ $course->instructor->full_name }}</td>
-                <td>{{ number_format($course->price, 2) }}</td>
+<td>
+    @forelse ($course->instructors as $instructor)
+        {{ $instructor->full_name }}
+
+        @if (!$loop->last)
+            ,
+        @endif
+    @empty
+        no instructors
+    @endforelse
+</td>                <td>{{ number_format($course->price, 2) }}</td>
                 <td>{{ $course->level }}</td>
 
                 <td>

@@ -14,7 +14,7 @@ class Choice extends Model
     ];
 
     // Load the question automatically
-    protected $with = [
+    protected $with = [                                         ////////////////////
         'question'
     ];
 

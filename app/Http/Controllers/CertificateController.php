@@ -1,14 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\Certificate;
 
-class CertificateController extends Controller
-{
+class CertificateController extends Controller{
     // Show 10 certificates per page
-    public function index()
-    {
+    public function index(){
         $certificates = Certificate::paginate(10);
 
         // Pass certificates to the view
@@ -19,8 +15,7 @@ class CertificateController extends Controller
     }
 
     // Show one certificate
-    public function show(Certificate $certificate)
-    {
+    public function show(Certificate $certificate){
         return view(
             'certificates.show',
             compact('certificate')
@@ -34,9 +29,6 @@ class CertificateController extends Controller
 
         return redirect()
             ->route('certificates.index')
-            ->with(
-                'success',
-                'certificate deleted successfully'
-            );
+            ->with('success','certificate deleted successfully');
     }
 }

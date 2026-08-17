@@ -2,46 +2,55 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>@yield('title', 'course platform')</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Course Platform')</title>
 </head>
-
 <body>
 
     <nav>
-        /home</a>
-        /instructorsinstructors</a>
-        /studentsstudents</a>
-        /coursescourses</a>
-        /enrollmentsenrollments</a>
-        /certificatescertificates</a>
-        /quizzesquizzes</a>
-        /questionsquestions</a>
-        /choiceschoices</a>
-        /quiz-attemptsquiz attempts</a>
-        /student-answersstudent answers</a>
+        <a href="/">Home</a> |
+        <a href="/instructors">Instructors</a> |
+        <a href="/students">Students</a> |
+        <a href="/courses">Courses</a> |
+        <a href="/enrollments">Enrollments</a> |
+        <a href="/certificates">Certificates</a> |
+        <a href="/quizzes">Quizzes</a> |
+        <a href="/questions">Questions</a> |
+        <a href="/choices">Choices</a> |
+        <a href="/quiz-attempts">Quiz Attempts</a> |
+        <a href="/student-answers">Student Answers</a>
+
+        <div style="float: right; display: inline;">
+            @if (Auth::check())
+                <span>
+                    Logged in as: <strong>{{ Auth::user()->name }}</strong>
+                </span>
+
+                <form action="{{ route('logout') }}" method="POST" style="display: inline; margin-left: 10px;">
+                    @csrf
+                    <button type="submit">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Login</a>
+            @endif
+        </div>
     </nav>
 
-    <hr>
+    <hr style="clear: both;">
 
     {{-- Show success message --}}
     @if (session('success'))
-        <p>{{ session('success') }}</p>
+        <p style="color: green;">{{ session('success') }}</p>
     @endif
 
     {{-- Show application error --}}
     @if (session('error'))
-        <p>{{ session('error') }}</p>
+        <p style="color: red;">{{ session('error') }}</p>
     @endif
 
     {{-- Show validation errors --}}
     @if ($errors->any())
-        <ul>
+        <ul style="color: red;">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach

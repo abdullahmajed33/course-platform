@@ -20,14 +20,8 @@ class StoreEnrollmentRequest extends FormRequest{
                 // Prevent duplicate course enrollment
                 Rule::unique('enrollments', 'course_id')->where(fn ($query) => $query->where('student_id',$this->student_id))->ignore($enrollment?->id)
             ],
-
             'enrolled_at' => ['required','date'],
-
             'completed_at' => ['nullable','date','after_or_equal:enrolled_at'],
-
-            'status' => [
-                'required',
-                Rule::in(['active','completed','cancelled'])
-            ]
+            'status' => ['required',Rule::in(['active','completed','cancelled'])]
         ];
 }}

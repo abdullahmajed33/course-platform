@@ -28,7 +28,7 @@ class Certificate extends Model
     // Apply the default certificate order
     protected static function booted(): void
     {
-        static::addGlobalScope(
+        static::addGlobalScope(                 //////////////////
             'latest_issued',
             function (Builder $query) {
                 $query->orderByDesc('issued_at');

@@ -18,33 +18,12 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             'instructor_ids' => ['required','array','min:1'],
-
             'instructor_ids.*' => ['required','integer','distinct','exists:instructors,id'],
-
-            'title' => [
-                'required',
-                'string',
-                'max:255'],
-
-            'description' => [
-                'nullable',
-                'string'
-            ],
-
-            'price' => [
-                'required',
-                'numeric',
-                'min:0'
-            ],
+            'title' => ['required','string','max:255'],
+            'description' => ['nullable','string'],
+            'price' => ['required','numeric','min:0'],
 
             'level' => [
                 'required',
-                Rule::in([
-                    'beginner',
-                    'intermediate',
-                    'advanced'
-                ])
-            ]
-        ];
-    }
-}
+                Rule::in(['beginner','intermediate','advanced'])]];
+}}

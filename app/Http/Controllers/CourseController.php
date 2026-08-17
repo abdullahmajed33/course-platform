@@ -1,17 +1,13 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Http\Requests\StoreCourseRequest;
 use App\Models\Course;
 use App\Models\Instructor;
 use Illuminate\Support\Facades\DB;
 
-class CourseController extends Controller
-{
+class CourseController extends Controller{
     // Show 10 courses per page
-    public function index()
-    {
+    public function index(){
         $courses = Course::paginate(10);
 
         // Pass courses to the view
@@ -22,10 +18,8 @@ class CourseController extends Controller
     }
 
     // Show the create form
-    public function create()
-    {
-        $instructors = Instructor::orderBy('full_name')
-            ->get();
+    public function create(){
+        $instructors = Instructor::orderBy('full_name')->get();
 
         // Pass instructors to the view
         return view(
@@ -35,8 +29,7 @@ class CourseController extends Controller
     }
 
     // Save a new course
-    public function store(StoreCourseRequest $request)
-    {
+    public function store(StoreCourseRequest $request){
         DB::transaction(function () use ($request) {
             // Get validated data
             $data = $request->validated();
@@ -51,22 +44,16 @@ class CourseController extends Controller
             $course = Course::create($data);
 
             // Assign instructors to the course
-            $course->instructors()->sync(
-                $instructor_ids
-            );
+            $course->instructors()->sync($instructor_ids);
         });
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'course created successfully'
-            );
+            ->with('success','course created successfully');
     }
 
     // Show one course
-    public function show(Course $course)
-    {
+    public function show(Course $course){
         // Load course quizzes
         $course->load('quizzes');
 
@@ -78,30 +65,18 @@ class CourseController extends Controller
     }
 
     // Show the edit form
-    public function edit(Course $course)
-    {
-        $instructors = Instructor::orderBy('full_name')
-            ->get();
+    public function edit(Course $course){
+        $instructors = Instructor::orderBy('full_name')->get();
 
         // Pass course and instructors to the view
         return view(
             'courses.edit',
-            compact(
-                'course',
-                'instructors'
-            )
-        );
+            compact('course','instructors'));
     }
 
     // Update the course
-    public function update(
-        StoreCourseRequest $request,
-        Course $course
-    ) {
-        DB::transaction(function () use (
-            $request,
-            $course
-        ) {
+    public function update(StoreCourseRequest $request,Course $course) {
+        DB::transaction(function () use ($request,$course) {
             // Get validated data
             $data = $request->validated();
 
@@ -122,10 +97,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'course updated successfully'
-            );
+            ->with('success','course updated successfully');
     }
 
     // Delete the course
@@ -135,9 +107,5 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'course deleted successfully'
-            );
-    }
-}
+            ->with('success','course deleted successfully');
+}}

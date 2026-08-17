@@ -1,22 +1,16 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Http\Requests\StoreInstructorRequest;
 use App\Models\Instructor;
 
-class InstructorController extends Controller
-{
+class InstructorController extends Controller{
     // Show 10 instructors per page
-    public function index()
-    {
-        $instructors = Instructor::withCount('courses')
-            ->paginate(10);
+    public function index(){
+        $instructors = Instructor::withCount('courses')->paginate(10);
 
         return view(
             'instructors.index',
-            compact('instructors')
-        );
+            compact('instructors'));
     }
 
     // Show the create form

@@ -1,18 +1,13 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Http\Requests\StoreQuestionRequest;
 use App\Models\Question;
 use App\Models\Quiz;
 
-class QuestionController extends Controller
-{
+class QuestionController extends Controller{
     // Show 10 questions per page
-    public function index()
-    {
-        $questions = Question::withCount('choices')
-            ->paginate(10);
+    public function index(){
+        $questions = Question::withCount('choices')->paginate(10);
 
         // Pass questions to the view
         return view(
@@ -22,10 +17,8 @@ class QuestionController extends Controller
     }
 
     // Show the create form
-    public function create()
-    {
-        $quizzes = Quiz::orderBy('title')
-            ->get();
+    public function create(){
+        $quizzes = Quiz::orderBy('title')->get();
 
         // Pass quizzes to the view
         return view(
@@ -35,8 +28,7 @@ class QuestionController extends Controller
     }
 
     // Save a new question
-    public function store(StoreQuestionRequest $request)
-    {
+    public function store(StoreQuestionRequest $request){
         Question::create(
             $request->validated()
         );
@@ -62,10 +54,8 @@ class QuestionController extends Controller
     }
 
     // Show the edit form
-    public function edit(Question $question)
-    {
-        $quizzes = Quiz::orderBy('title')
-            ->get();
+    public function edit(Question $question){
+        $quizzes = Quiz::orderBy('title')->get();
 
         // Pass question and quizzes to the view
         return view(
@@ -88,22 +78,15 @@ class QuestionController extends Controller
 
         return redirect()
             ->route('questions.index')
-            ->with(
-                'success',
-                'question updated successfully'
-            );
+            ->with('success','question updated successfully');
     }
 
     // Delete the question
-    public function destroy(Question $question)
-    {
+    public function destroy(Question $question){
         $question->delete();
 
         return redirect()
             ->route('questions.index')
-            ->with(
-                'success',
-                'question deleted successfully'
-            );
+            ->with('success','question deleted successfully');
     }
 }
